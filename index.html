@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinity AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080d19;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 18px;
+  border-bottom: 1px solid #263449;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 42px;
+  color: #60a5fa;
+}
+
+header h2 { margin: 0; }
+
+header p {
+  margin: 4px 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 20px;
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.welcome {
+  text-align: center;
+  margin: auto;
+}
+
+.big {
+  font-size: 80px;
+  color: #60a5fa;
+}
+
+.welcome p { color: #94a3b8; }
+
+#messages { flex: 1; }
+
+.message {
+  padding: 13px;
+  margin: 12px 0;
+  border-radius: 15px;
+  max-width: 90%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.user {
+  background: #2563eb;
+  margin-left: auto;
+}
+
+.bot {
+  background: #172238;
+}
+
+.input-area {
+  display: flex;
+  gap: 8px;
+  background: #172238;
+  padding: 10px;
+  border-radius: 15px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: white;
+  border: none;
+  outline: none;
+  font-size: 15px;
+}
+
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">∞</div>
+  <div>
+    <h2>Infinity AI</h2>
+    <p>Your Intelligence. Beyond Limits.</p>
+  </div>
+</header>
+
+<main>
+
+  <div class="welcome" id="welcome">
+    <div class="big">∞</div>
+    <h2>Welcome to Infinity AI</h2>
+    <p>आपका अपना AI सफर यहाँ से शुरू होता है।</p>
+    <p>आज मैं आपकी किस तरह मदद कर सकता हूँ?</p>
+  </div>
+
+  <div id="messages"></div>
+
+  <div class="input-area">
+    <input
+      id="question"
+      placeholder="कुछ भी पूछें..."
+      onkeydown="if(event.key==='Enter') sendMessage()"
+    >
+    <button id="sendBtn" onclick="sendMessage()">Send</button>
+  </div>
+
+</main>
+
+<footer>Infinity AI</footer>
+
+<script>
+function addMessage(text, sender) {
+  const welcome = document.getElementById("welcome");
+  if (welcome) welcome.style.display = "none";
+
+  const messages = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "message " + sender;
+  div.textContent = text;
+  messages.appendChild(div);
+  div.scrollIntoView({ behavior: "smooth" });
+  return div;
+}
+
+async function sendMessage() {
+  const input = document.getElementById("question");
+  const btn = document.getElementById("sendBtn");
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+  btn.disabled = true;
+
+  const botMsg = addMessage("सोच रहा हूँ...", "bot");
+
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text })
+    });
+
+    const data = await res.json();
+    botMsg.textContent = data.reply || data.error || "कोई जवाब नहीं मिला।";
+  } catch (err) {
+    botMsg.textContent = "Server ya API se connect nahi ho paya.";
+  } finally {
+    btn.disabled = false;
+    input.focus();
+  }
+}
+</script>
+
+</body>
+</html>
+
